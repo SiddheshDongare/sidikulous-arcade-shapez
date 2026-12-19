@@ -4,6 +4,7 @@ import { GameRoot } from "../root";
 /* typehints:end */
 
 import { IS_MOBILE } from "../../core/config";
+import { IS_BROWSER_PLATFORM } from "../../platform/browser_ipc";
 import { findNiceIntegerValue } from "../../core/utils";
 import { MOD_SIGNALS } from "../../mods/mod_signals";
 import { MetaBlockBuilding } from "../buildings/block";
@@ -353,7 +354,10 @@ export class RegularGameMode extends GameMode {
         }
 
         if (this.root.app.settings.getAllSettings().offerHints) {
-            this.additionalHudParts.tutorialHints = HUDPartTutorialHints;
+            // Tutorial videos stream from static.shapez.io: not on the web build
+            if (!IS_BROWSER_PLATFORM) {
+                this.additionalHudParts.tutorialHints = HUDPartTutorialHints;
+            }
             this.additionalHudParts.interactiveTutorial = HUDInteractiveTutorial;
         }
 

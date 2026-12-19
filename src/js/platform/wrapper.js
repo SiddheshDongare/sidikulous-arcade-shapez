@@ -5,6 +5,7 @@ import { Application } from "../application";
 import { IS_MOBILE } from "../core/config";
 import { Logger } from "../core/logging";
 import { clamp } from "../core/utils";
+import { IS_BROWSER_PLATFORM } from "./browser_ipc";
 
 const logger = new Logger("electron-wrapper");
 
@@ -33,6 +34,11 @@ export class PlatformWrapperImplElectron {
      */
     openExternalLink(url) {
         logger.log(this, "Opening external:", url);
+        if (IS_BROWSER_PLATFORM) {
+            // Web build: never navigate the game page (or its frame) away
+            window.open(url, "_blank", "noopener");
+            return;
+        }
         location.replace(url);
     }
 
@@ -79,7 +85,7 @@ export class PlatformWrapperImplElectron {
     }
 
     getSupportsAppExit() {
-        return true;
+        return !IS_BROWSER_PLATFORM;
     }
 
     /**

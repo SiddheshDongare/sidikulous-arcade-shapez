@@ -25,6 +25,7 @@ import * as environment from "./environment.js";
 import html from "./html.js";
 import * as imgres from "./image-resources.js";
 import js from "./js.js";
+import * as sidikulous from "./sidikulous.js";
 import * as sounds from "./sounds.js";
 import standalone from "./standalone.js";
 import * as translations from "./translations.js";
@@ -163,6 +164,12 @@ async function serveHTML({ version = "web-dev" }) {
 
 // Pre and postbuild
 const baseResources = imgres.allOptimized;
+// Same resources without imagemin (its native binaries don't build on every platform, e.g. linux-arm64)
+const baseResourcesUnoptimized = gulp.parallel(
+    gulp.series(imgres.buildAtlas, imgres.atlasToJson, imgres.atlas),
+    imgres.copyNonImageResources,
+    imgres.copyImageResources
+);
 async function deleteEmpty() {
     await delEmpty(buildFolder);
 }
@@ -171,6 +178,7 @@ const postbuild = gulp.series(imgres.cleanupUnusedCssInlineImages, deleteEmpty);
 
 export const step = {
     baseResources,
+    baseResourcesUnoptimized,
     deleteEmpty,
     postbuild,
 };
@@ -228,11 +236,16 @@ for (const variant in BUILD_VARIANTS) {
         js[variant].prod.build
     );
 
-    const resourcesAndCode = gulp.parallel(step.baseResources, code);
+    const resourcesAndCode = gulp.parallel(
+        data.standalone ? step.baseResources : step.baseResourcesUnoptimized,
+        code
+    );
 
     const all = gulp.series(resourcesAndCode, css.prod, html);
 
-    const full = gulp.series(utils.cleanup, all, step.postbuild);
+    const full = data.standalone
+        ? gulp.series(utils.cleanup, all, step.postbuild)
+        : gulp.series(utils.cleanup, all, step.postbuild, sidikulous.webExtras);
 
     build[variant] = { code, resourcesAndCode, all, full };
 

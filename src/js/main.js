@@ -1,5 +1,6 @@
 import "./core/assert";
 import "./core/polyfills";
+import "./platform/browser_ipc";
 
 import "./mods/modloader";
 

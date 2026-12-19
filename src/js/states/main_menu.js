@@ -12,6 +12,7 @@ import {
 } from "../core/utils";
 import { HUDModalDialogs } from "../game/hud/parts/modal_dialogs";
 import { MODS } from "../mods/modloader";
+import { IS_BROWSER_PLATFORM } from "../platform/browser_ipc";
 import { Savegame } from "../savegame/savegame";
 import { T } from "../translations";
 
@@ -33,7 +34,7 @@ export class MainMenuState extends GameState {
                 <button aria-label="Choose Language" class="languageChoose" data-languageicon="${this.app.settings.getLanguage()}"></button>
 
                 <button class="settingsButton" aria-label="Settings"></button>
-                <button class="exitAppButton" aria-label="Exit App"></button>
+                ${IS_BROWSER_PLATFORM ? "" : `<button class="exitAppButton" aria-label="Exit App"></button>`}
             </div>
 
             <video autoplay muted loop class="fullscreenBackgroundVideo">
@@ -47,7 +48,7 @@ export class MainMenuState extends GameState {
                 >
             </div>
 
-            <div class="mainWrapper" data-columns="2">
+            <div class="mainWrapper" data-columns="${IS_BROWSER_PLATFORM && !hasMods ? 1 : 2}">
                 <div class="mainContainer">
                     <div class="buttons"></div>
                     <div class="savegamesMount"></div>
@@ -55,7 +56,7 @@ export class MainMenuState extends GameState {
 
                 <div class="sideContainer">
                 ${
-                    !hasMods
+                    !hasMods && !IS_BROWSER_PLATFORM
                         ? `
                     <div class="puzzleContainer owned">
                         <button class="styledButton puzzleDlcPlayButton">${T.mainMenu.play}</button>
@@ -91,10 +92,14 @@ export class MainMenuState extends GameState {
             <div class="footer">
 
                 <div class="socialLinks">
-                    <a class="patreonLink boxLink" target="_blank">
+                    ${
+                        IS_BROWSER_PLATFORM
+                            ? ""
+                            : `<a class="patreonLink boxLink" target="_blank">
                         <span class="thirdpartyLogo patreonLogo"></span>
                         <span class="label">Patreon</span>
-                    </a>
+                    </a>`
+                    }
 
                     <a class="githubLink boxLink" target="_blank">
                         <span class="thirdpartyLogo githubLogo"></span>
