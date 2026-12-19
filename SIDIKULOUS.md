@@ -12,8 +12,9 @@ CE only ships an Electron build. This branch adds a static **web** build variant
 - On the web build only: the Puzzle DLC entry is hidden (it needs api.shapez.io), the in-game tutorial videos
   (streamed from static.shapez.io) are off, the Patreon link and the "Exit" button are hidden, and external links open
   in a new tab instead of replacing the page. The Electron build behaves as before.
-- `gulp/build_variants.js` + `gulp/tasks.js`: new `web` variant (lower-bitrate music, no imagemin; the imagemin
-  binaries don't build on linux-arm64).
+- `gulp/build_variants.js` + `gulp/tasks.js`: new `web` variant (lower-bitrate music like the old web build).
+  The imagemin binaries don't build on linux-arm64, so `gulp/sidikulous.js` quantises PNGs with sharp
+  (libimagequant, a devDependency) instead, mirroring upstream's pngquant settings ("lossless" files stay lossless).
 - `gulp/sidikulous.js`: adds title, `robots: noindex`, canonical URL and the bridge script to `index.html`, and copies
   `LICENSE`, this file and `sidikulous/sidikulous-bridge.js` into the build.
 - `sidikulous/sidikulous-bridge.js` (MIT, ours): when framed by a same-origin page, posts

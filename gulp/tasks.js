@@ -164,12 +164,6 @@ async function serveHTML({ version = "web-dev" }) {
 
 // Pre and postbuild
 const baseResources = imgres.allOptimized;
-// Same resources without imagemin (its native binaries don't build on every platform, e.g. linux-arm64)
-const baseResourcesUnoptimized = gulp.parallel(
-    gulp.series(imgres.buildAtlas, imgres.atlasToJson, imgres.atlas),
-    imgres.copyNonImageResources,
-    imgres.copyImageResources
-);
 async function deleteEmpty() {
     await delEmpty(buildFolder);
 }
@@ -178,7 +172,6 @@ const postbuild = gulp.series(imgres.cleanupUnusedCssInlineImages, deleteEmpty);
 
 export const step = {
     baseResources,
-    baseResourcesUnoptimized,
     deleteEmpty,
     postbuild,
 };
@@ -237,7 +230,7 @@ for (const variant in BUILD_VARIANTS) {
     );
 
     const resourcesAndCode = gulp.parallel(
-        data.standalone ? step.baseResources : step.baseResourcesUnoptimized,
+        data.standalone ? step.baseResources : sidikulous.webResources,
         code
     );
 
